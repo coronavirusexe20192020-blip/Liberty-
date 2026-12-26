@@ -410,6 +410,33 @@ footer .wrap{border-top:1px solid var(--rule);padding:30px 0 38px;justify-conten
  .age{width:30px;font-size:12px}
 }
 @media(forced-colors:active){.alcohol-note,.age{color:CanvasText;border-color:CanvasText}}
+/* Shortcut to the non-alcoholic section of the drinks menu. */
+.hero-mocktails{
+ position:absolute;right:clamp(22px,3vw,58px);bottom:clamp(51px,calc(7svh - 3px),83px);
+ display:flex;align-items:center;gap:9px;min-height:44px;
+ font:450 13px/1.3 var(--sans);white-space:nowrap;color:#e4cbae;text-shadow:0 2px 6px #000;
+}
+.hero-mocktails svg{width:21px;color:var(--accent);stroke-width:1.55}
+.hero-mocktails svg:last-child{width:13px;transition:transform .28s}
+.hero-mocktails:hover{color:#fff3dc}
+.hero-mocktails:hover svg:last-child{transform:translate(2px,2px)}
+@media(max-width:850px),(max-height:580px) and (orientation:landscape){
+ .hero-mocktails{right:16px;bottom:4px;gap:6px;font-size:12px}
+ .alcohol-note{max-width:min(246px,calc(100% - 135px))}
+}
+@media(max-width:620px){.hero-mocktails svg:first-child{display:none}}
+@media(max-width:850px) and (max-height:780px),(max-height:580px) and (orientation:landscape){
+ .hero-mocktails{bottom:0}
+}
+@media(max-width:375px){
+ .hero-mocktails{right:12px;gap:4px}
+ .alcohol-note{left:12px;gap:6px;font-size:10px;max-width:calc(100% - 126px);bottom:5px}
+ .age{width:28px;font-size:11px}
+}
+@media(min-height:581px) and (max-height:639px) and (orientation:landscape){
+ .hero-mocktails{bottom:60px}
+}
+@media(forced-colors:active){.hero-mocktails,.hero-mocktails svg{color:LinkText}}
 
 #booking-ui {
   display: grid;
@@ -1127,6 +1154,11 @@ footer .wrap{border-top:1px solid var(--rule);padding:30px 0 38px;justify-conten
      <a class="view-zones" href="#zones">Выбрать зону <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
    </div>
    <p class="alcohol-note"><span class="age">18+</span><span>Чрезмерное употребление алкоголя вредит вашему здоровью</span></p>
+   <a class="hero-mocktails" href="#menu" aria-label="Б/а коктейли — открыть безалкогольные напитки в меню">
+     <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h20L14 18 4 8Zm10 10v7m-5 0h10M8 12h12M16 8l5-6"/><path d="M4 11a4.5 4.5 0 1 1 7-5"/></svg>
+     <span>Б/а коктейли</span>
+     <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 4l11 11M5 15h9V6"/></svg>
+   </a>
    <div class="signature" aria-hidden="true">
      <div class="rule-line"><i></i></div>
      <div class="monogram"></div>
@@ -1951,6 +1983,7 @@ footer .wrap{border-top:1px solid var(--rule);padding:30px 0 38px;justify-conten
     next.addEventListener('click', () => {
       if (start + pageSize < catalogues[key][active].length) { start += pageSize; render(); }
     });
+    if (key === 'drinks') panel.addEventListener('show-mocktails', () => choose('Без алкоголя'));
     choose(active);
     return panel;
   }
@@ -1985,6 +2018,12 @@ footer .wrap{border-top:1px solid var(--rule);padding:30px 0 38px;justify-conten
         panels[i].hidden = i !== index;
       });
     }
+    document.querySelector('.hero-mocktails').addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const drinks = Object.keys(sections).indexOf('drinks');
+      activate(drinks);
+      panels[drinks].dispatchEvent(new Event('show-mocktails'));
+    });
     activate(0);
     root.replaceChildren(tabs, ...panels, source);
   }
